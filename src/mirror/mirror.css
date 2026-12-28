@@ -1,0 +1,49 @@
+.room-panel[data-entering] .viewport { animation: enter-case-room .45s ease both; }
+.room-panel[data-mechanisms] .viewport-fallback { height: auto; min-height: 330px; }
+.mirror-mechanism-modal { width: min(595px, calc(100% - 24px)); }
+.optics-chart { padding: 6px 12px 8px; border: 1px solid #545365; border-radius: 8px; background: #222835; }
+.optics-chart svg { width: 100%; max-height: 142px; display: block; }
+.optics-chart line, .optics-chart path { fill: none; stroke-width: 2; }
+.optic-baseline { stroke: #656779; stroke-dasharray: 3 4; }
+.optic-normal { stroke: #e0d4a8; }
+.optic-ray { stroke: #ecb175; }
+.optic-return { stroke: #96d9d0; stroke-dasharray: 5 4; }
+.optic-eye { fill: #c6eee7; stroke: #31484b; stroke-width: 2; }
+.optics-legend { display: flex; justify-content: space-between; gap: 8px; color: #cac5da; font-size: .75rem; }
+.mirror-turn { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 8px; }
+.mirror-turn output { min-width: 64px; text-align: center; color: #e6c7a0; font: 700 1rem ui-monospace, monospace; }
+.mirror-turn .icon-button, .glyph-choice, .glyph-socket { min-height: 43px; }
+.reflected-inscription, .mirror-instructions { margin-top: 12px; border: 1px solid #6e7f80; border-radius: 8px; background: #233743; padding: 11px; }
+.reflected-inscription > div { display: flex; justify-content: center; gap: 16px; color: #b8ece3; }
+.reflected-inscription p { color: #e7efe7; margin: 8px 0; }
+.mirror-instructions h3 { margin: 0; color: #c6e9dc; font-size: .95rem; }
+.mirror-instructions p { margin: 6px 0; }
+.glyph-rack, .glyph-sockets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin: 8px 0; }
+.glyph-choice, .glyph-socket { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 4px; border-radius: 7px; border: 1px solid #615765; background: #282435; color: #e4c599; padding: 5px 2px; font-size: .7rem; overflow-wrap: anywhere; }
+.glyph-choice[aria-pressed="true"] { border-color: #e4c599; background: #40364a; }
+.glyph-socket { min-height: 72px; background: #212635; color: #b7dcd9; }
+.glyph-socket i { width: 22px; height: 22px; border: 1px dashed #6c8b91; border-radius: 50%; }
+.glyph-socket small { color: #bcbacb; font-size: .62rem; }
+.recorded-order { display: flex; gap: 5px; flex-wrap: wrap; margin: 8px 0; }
+.recorded-order span { display: flex; align-items: center; gap: 4px; color: #eed4ad; font-size: .72rem; border: 1px solid #675963; padding: 3px 5px; border-radius: 5px; }
+.recorded-order span svg { width: 16px; height: 16px; }
+.modal .mechanism-help, .modal .mechanism-feedback { font-size: .79rem; margin: 8px 0; }
+.modal .mechanism-feedback { min-height: 18px; color: #f3b7a3; }
+.shadow-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.shadow-card { min-width: 0; border: 1px solid #545366; border-radius: 7px; background: #222333; padding: 6px 3px; text-align: center; }
+.shadow-card h3 { color: #ead8c2; font-size: .76rem; margin: 3px 0 2px; }
+.shadow-card svg[role="img"] { display: block; width: 100%; max-height: 110px; margin: auto; }
+.shadow-card .mirror-turn { gap: 4px; margin: 3px 0; }
+.shadow-card .mirror-turn button { min-width: 30px; width: 39px; }
+.shadow-cross { stroke: #4a4759; stroke-width: .8; stroke-dasharray: 2 3; }
+.cast-outline { fill: #452f57; stroke: #c5a1e2; stroke-width: 1.3; }
+.target-outline { fill: none; stroke: #f0cda0; stroke-width: 1.45; stroke-dasharray: 3 2; }
+.cast-corner { fill: #b697d5; }
+.target-corner { fill: none; stroke: #f0cda0; stroke-width: 1.25; }
+@media (max-width: 360px) {
+  .shadow-card .mirror-turn button { width: 30px; }
+  .glyph-socket { min-height: 67px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-panel[data-entering] .viewport { animation: none; }
+}

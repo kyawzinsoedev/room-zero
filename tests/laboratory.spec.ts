@@ -74,6 +74,7 @@ test('unlock, resume, solve, and restart the secret laboratory', async ({ page, 
   await page.goto('/');
   await activate(button('Select Level'));
   await expect(button('Complete Level 2 to unlock')).toBeDisabled();
+  await expect(button('Complete Level 3 to unlock')).toBeDisabled();
   await activate(button('Play Level 2'));
   await start();
   for (const name of ['Archive shelves', 'Storage cabinets', 'Archivist’s desk']) {
@@ -182,6 +183,7 @@ test('unlock, resume, solve, and restart the secret laboratory', async ({ page, 
   await inspect('Laboratory exit');
   await activate(dialogButton('Unlock the exit'));
   await expect(dialog.getByRole('heading', { name: 'You escaped!' })).toBeVisible();
+  await expect(dialogButton('Play Level 4')).toBeEnabled();
   await expect(progress).toHaveAttribute('value', '5');
   await activate(dialogButton('Play again'));
   await expect(progress).toHaveAttribute('value', '0');

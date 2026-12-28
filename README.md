@@ -33,6 +33,7 @@ Detective progress is stored separately from room progress, with shared graphics
 - In **The Locked Study**, find the key, open the drawer, and use the room clues at the keypad. Escaping unlocks **The Forgotten Archive**.
 - In the archive, find and install the fuse. Inspect the desk, shelves, and storage cabinets, then review the records in Inventory to order the symbols at the powered exit. Escaping unlocks **The Secret Laboratory**.
 - In the laboratory, connect all sixteen circuit tiles to power the vault keypad. Inspect the five trials, compare them in the Clue journal, open the vault, take the key, and unlock the exit. The final hint is an explicit reveal.
+- Escaping the laboratory unlocks **The Mirror Chamber**. Compare the lamp survey and viewing marks to align the three mirrors. Record their inscriptions in Inventory, arrange the signs at the frieze, then align the three cast shadows with the wall targets. Once the hidden doorway opens, use the medallions and compass records from both rooms to unlock the final door. **Continue** restores your active room, collected evidence, and unfinished arrangements.
 - Drag or swipe to look. Click or tap an object or its marker to inspect it. Focus the room to use the arrow keys and + or −, or scroll over the room to zoom. Tab to controls and use Enter or Space to activate them.
 - **Pause** (or Escape during play) stops the timer. Use it to resume, change settings, restart, select a room, or return to the main menu. Returning to the menu preserves the attempt.
 - Progress, collected items and clues, current timer, revealed hints, and unfinished panel entries and circuit rotations are stored locally. **Reset Progress** clears saved attempts and completed rooms after confirmation. It keeps your settings.
@@ -41,7 +42,7 @@ Detective progress is stored separately from room progress, with shared graphics
 
 Sound volume and mute control all effects and room ambience, and the preferences are saved locally. The game synthesizes its clicks, puzzle sounds, and room-specific ambient tones with Web Audio after the first interaction. Ambience fades out on pause, victory, muting, or leaving a room, and stops when the browser tab is hidden. Change graphics quality to adjust internal render resolution, shadow maps, and the menu’s dust and frame-rate budget. The camera sensitivity slider affects drag, swipe, arrow keys, and zoom. Hints can be hidden, and the interface and puzzle text can be switched between English and Myanmar. **Restore Defaults** only resets your settings.
 
-The live backdrop respects the system’s reduced-motion setting and pauses in hidden tabs. Room gameplay is rendered on demand. If WebGL is unavailable, the text-based object markers remain playable.
+The live backdrop respects the system’s reduced-motion setting and pauses in hidden tabs. Room gameplay is rendered on demand with brief animations for moving room elements. Medium and High render a live reflection in the silver mirror. Low uses reflective shading. All quality settings provide the same optical diagram, readable inscriptions, and silhouette comparison. If WebGL is unavailable, the text-based object markers remain playable.
 
 ## Test
 
@@ -51,7 +52,7 @@ Install Google Chrome and run:
 npm test -- --workers=1
 ```
 
-Playwright starts Vite and covers all three escape rooms and both detective cases on desktop and mobile Chrome profiles, including the main menu, migration of completed rooms, invalid-data fallback, settings, pause, refresh, save restoration, wrong answers, victory, and restart. Laboratory checks enumerate the circuit and code solutions. The station tests verify a unique accusation and cover doors, interviews, follow-up questions, timeline, hints, and replay. The audio tests use the real Web Audio graph to check gesture initialization, persisted volume and mute, puzzle cues, and non-overlapping room ambience.
+Playwright starts Vite and covers all four escape rooms and both detective cases on desktop and mobile Chrome profiles, including the main menu, migration of completed rooms, invalid-data fallback, settings, pause, refresh, save restoration, wrong answers, victory, and restart. Laboratory checks enumerate the circuit and code solutions. Mirror Chamber checks enumerate mirror bearings, shadow rotations, and both sign arrangements. The station tests verify a unique accusation and cover doors, interviews, follow-up questions, timeline, hints, and replay. The audio tests use the real Web Audio graph to check gesture initialization, persisted volume and mute, puzzle cues, and non-overlapping room ambience.
 
 ## Add a room or case
 

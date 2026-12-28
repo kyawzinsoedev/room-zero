@@ -9,6 +9,8 @@ import { Journal, ResearchNote } from './Journal';
 import { meets, type Inspectable, type Item } from './level';
 import { Controls, SettingsPanel, type MenuPage } from './Menu';
 import { Modal } from './Modal';
+import { GlyphArt, MirrorMechanism } from './mirror/MirrorMechanism';
+import { aligned, casters, freshMirror, glyphs, mirrors, raysRequired, type MirrorProgress } from './mirror/mechanics';
 import { RoomView } from './RoomView';
 import { freshAttempt, type Attempt, type Settings } from './save';
 import { bookColors, paintClock, paintPicture } from './studyScene';
@@ -124,17 +126,34 @@ export function Game({ entry, initial, settings, nextLevel, onSave, onComplete, 
 }) {
   const t = useText();
   const { level, buildRoom } = entry;
-  const [attempt, setAttempt] = useState(() => initial ?? freshAttempt());
+  const newAttempt = () => level.mirrorChamber ? { ...freshAttempt(), room: 'hall', mirror: freshMirror() } : freshAttempt();
+  const [attempt, setAttempt] = useState(() => initial ?? newAttempt());
   const [started, setStarted] = useState(Boolean(initial));
   const [overlay, setOverlay] = useState<Overlay | null>(() => initial ? null : { kind: 'intro' });
+  const [entrance, setEntrance] = useState<'left' | 'right'>();
   const [run, setRun] = useState(0);
   const [announcement, setAnnouncement] = useState('');
   const flags = useMemo(() => new Set(attempt.flags), [attempt.flags]);
+  const roomId = attempt.room ?? 'hall';
+  const room = entry.rooms?.[roomId];
+  const roomObjects = useMemo(() => entry.rooms ? level.objects.filter((object) =>
+    (object.room ?? 'hall') === roomId && (!object.visibleWhen || flags.has(object.visibleWhen))) : level.objects, [entry.rooms, level.objects, roomId, flags]);
+  const positions = useMemo(() => {
+    const mirror = attempt.mirror;
+    if (!mirror) return undefined;
+    const hasBearings = raysRequired.every((id) => attempt.items.includes(id));
+    return Object.fromEntries([
+      ...mirrors.map(({ id }, index) => [id, mirror.angles[index]]),
+      ...mirrors.map(({ id }, index) => ['read-' + id, Number(hasBearings && overlay?.kind === 'object' && overlay.id === id && aligned(index, mirror.angles[index]))]),
+      ...casters.map(({ id }, index) => [id, mirror.shadows[index]]),
+      ...mirror.compass.map((glyph, index) => ['socket-' + index, glyph ? glyphs.indexOf(glyph) : -1]),
+    ]);
+  }, [attempt.mirror, attempt.items, overlay]);
   const completed = level.goals.filter((goal) => meets(flags, goal.requires)).length;
   const nextGoal = level.goals.find((goal) => !meets(flags, goal.requires));
   const escaped = flags.has('escape');
   const paused = overlay?.kind === 'pause' || overlay?.kind === 'settings' || overlay?.kind === 'restart' || overlay?.kind === 'help';
-  const roomSound = started && !paused && !escaped ? entry.ambience : null;
+  const roomSound = started && !paused && !escaped ? room?.ambience ?? entry.ambience : null;
   const availableHints = nextGoal ? [nextGoal.hint, ...(nextGoal.moreHints ?? []), ...(nextGoal.finalHint ? [nextGoal.finalHint] : [])] : [];
   const hintIndex = nextGoal ? attempt.hints[nextGoal.id] ?? 0 : 0;
   const finalHint = Boolean(nextGoal?.finalHint && hintIndex === availableHints.length - 1);
@@ -190,8 +209,15 @@ export function Game({ entry, initial, settings, nextLevel, onSave, onComplete, 
   }
 
   function inspect(id: string) {
-    const object = level.objects.find((candidate) => candidate.id === id);
+    const object = roomObjects.find((candidate) => candidate.id === id);
     if (!object) return;
+    if (object.destination && entry.rooms?.[object.destination]) {
+      audio.play('door-archive');
+      setEntrance(object.destination === 'inner' ? 'left' : 'right');
+      setAttempt((previous) => ({ ...previous, room: object.destination }));
+      setOverlay(null);
+      return;
+    }
     if (object.clue && !attempt.items.includes(object.clue)) updateAttempt(object.clue, object.clue);
     else if (object.onInspect) updateAttempt(object.onInspect);
     setOverlay({ kind: 'object', id });
@@ -208,7 +234,7 @@ export function Game({ entry, initial, settings, nextLevel, onSave, onComplete, 
   }
   function escape() {
     updateAttempt('escape');
-    audio.playEscape(entry.ambience);
+    audio.playEscape(room?.ambience ?? entry.ambience);
     onComplete(level.number);
     setOverlay({ kind: 'victory' });
   }
@@ -236,7 +262,8 @@ export function Game({ entry, initial, settings, nextLevel, onSave, onComplete, 
     setOverlay(null);
   }
   function restart() {
-    setAttempt(freshAttempt());
+    setEntrance(undefined);
+    setAttempt(newAttempt());
     setAnnouncement('');
     setStarted(true);
     setRun((previous) => previous + 1);
@@ -245,6 +272,18 @@ export function Game({ entry, initial, settings, nextLevel, onSave, onComplete, 
   function revealHint() {
     if (!nextGoal || hintIndex >= availableHints.length) return;
     setAttempt((previous) => ({ ...previous, hint: availableHints[hintIndex], hints: { ...previous.hints, [nextGoal.id]: hintIndex + 1 } }));
+  }
+
+  function editMirror(patch: Partial<MirrorProgress>) {
+    setAttempt((previous) => ({ ...previous, mirror: { ...(previous.mirror ?? freshMirror()), ...patch } }));
+  }
+  function advanceMirror(flag: 'reflection-solved' | 'shadow-solved') {
+    updateAttempt(flag);
+    audio.play('correct');
+    if (flag === 'shadow-solved') {
+      audio.play('door-archive', .14);
+      setOverlay(null);
+    }
   }
 
   const selectedObject = overlay?.kind === 'object' ? level.objects.find((object) => object.id === overlay.id) : undefined;
@@ -258,7 +297,7 @@ export function Game({ entry, initial, settings, nextLevel, onSave, onComplete, 
   const availableDescription = selectedObject?.availableDescription;
   const close = () => setOverlay(null);
   const pause = () => setOverlay({ kind: 'pause' });
-  const itemIcon = (item: Item, size: number) => item.icon === 'key' ? <KeyRound size={size} /> : item.icon === 'fuse' ? <FuseIcon size={size} /> : <FileText size={size} />;
+  const itemIcon = (item: Item, size: number) => item.icon === 'key' ? <KeyRound size={size} /> : item.icon === 'fuse' ? <FuseIcon size={size} /> : item.glyph ? <GlyphArt glyph={item.glyph} size={size} /> : <FileText size={size} />;
   const onInput = (entry: string[]) => setAttempt((previous) => ({ ...previous, entry }));
   const hintsUsed = Object.values(attempt.hints).reduce((sum, count) => sum + count, 0);
 
@@ -286,7 +325,9 @@ export function Game({ entry, initial, settings, nextLevel, onSave, onComplete, 
         </div>
 
         <div className="game-layout">
-          <RoomView key={run} buildRoom={buildRoom} flags={flags} roomName={level.name} objects={level.objects} onInspect={inspect} quality={settings.quality} sensitivity={settings.sensitivity} activeAnimation={started && !paused && !escaped} />
+          <RoomView key={run + roomId} buildRoom={room?.buildRoom ?? buildRoom} flags={flags} roomName={room?.name ?? level.name}
+            objects={roomObjects} onInspect={inspect} quality={settings.quality} sensitivity={settings.sensitivity}
+            activeAnimation={started && !paused && (!escaped || level.mirrorChamber === true)} entrance={entrance} positions={positions} />
           <aside className="side">
             <section className="side-panel objective-panel">
               <div className="side-title"><GalleryVerticalEnd size={17} /><h2>{t('Objectives')}</h2><span className="count">{completed} / {level.goals.length}</span></div>
@@ -326,7 +367,7 @@ export function Game({ entry, initial, settings, nextLevel, onSave, onComplete, 
       </main>
 
       {selectedObject && (
-        <Modal key={selectedObject.id} title={t(selectedObject.name)} onClose={close}>
+        <Modal key={selectedObject.id} title={t(selectedObject.name)} onClose={close} className={selectedObject.mechanism ? "mirror-mechanism-modal" : undefined}>
           <ObjectArt art={selectedObject.art} revealed={Boolean(revealed)} />
           {!panelOffline && !keypadOffline && !keypadSolved && <p>{t(revealed ? selectedObject.reveal!.description :
             availableDescription && flags.has(availableDescription.flag) ? availableDescription.description : selectedObject.description)}</p>}
@@ -335,6 +376,8 @@ export function Game({ entry, initial, settings, nextLevel, onSave, onComplete, 
           {selectedObject.option && !revealed && (
             <button type="button" className="primary-button" data-silent={selectedObject.option.sound || selectedObject.option.complete ? true : undefined} disabled={(!!selectedObject.option.requires && !attempt.items.includes(selectedObject.option.requires)) || !meets(flags, selectedObject.option.requiresFlags ?? [])} onClick={() => act(selectedObject.option!)}>{t(selectedObject.option.label)}<ArrowRight size={16} /></button>
           )}
+          {selectedObject.mechanism && attempt.mirror && <MirrorMechanism object={selectedObject} progress={attempt.mirror}
+            flags={flags} items={attempt.items} onChange={editMirror} onCollect={(item) => updateAttempt(item, item)} onAdvance={advanceMirror} onEscape={escape} />}
           {selectedObject.circuit && <CircuitBoard board={selectedObject.circuit} turns={attempt.circuits[selectedObject.id] ?? []} onRotate={(index) => powerTile(selectedObject.id, selectedObject.circuit!, index)} />}
           {keypadOffline && <div className="panel-offline"><LockKeyhole size={17} />{t('Offline. Route power at the circuit panel.')}</div>}
           {keypadSolved && <div className="panel-online"><span />{t('Vault unlocked')}</div>}

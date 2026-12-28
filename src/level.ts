@@ -1,8 +1,9 @@
+import type { Glyph } from './mirror/mechanics';
 import type { ObjectSound } from './soundDesign';
 import type { CircuitSpec } from './circuit';
 
 export type Trial = { digits: string; present: number; exact: number };
-export type Item = { id: string; name: string; icon: 'key' | 'note' | 'fuse' } &
+export type Item = { id: string; name: string; icon: 'key' | 'note' | 'fuse' | 'sign'; glyph?: Glyph } &
   ({ description: string; note?: never } | { note: Trial; description?: never });
 type Option = { label: string; requires?: string; take?: string; flag?: string; consume?: boolean; showItem?: boolean; sound?: ObjectSound; requiresFlags?: string[]; complete?: boolean };
 export type SymbolName = 'Triangle' | 'Circle' | 'Star' | 'Square';
@@ -14,6 +15,10 @@ export type SymbolPuzzle = {
 };
 
 export type Inspectable = {
+  room?: string;
+  destination?: string;
+  visibleWhen?: string;
+  mechanism?: 'mirror' | 'order' | 'shadows' | 'compass';
   id: string;
   name: string;
   label?: string;
@@ -29,6 +34,7 @@ export type Inspectable = {
   symbols?: SymbolPuzzle;
 };
 export type Level = {
+  mirrorChamber?: boolean;
   number: number;
   name: string;
   intro: string;

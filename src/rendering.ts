@@ -27,7 +27,7 @@ export function createRoomRenderer(quality: Quality, scene?: T.Scene) {
   return renderer;
 }
 
-export function disposeRoom(scene: T.Scene, renderer: T.WebGLRenderer) {
+export function disposeRoom(scene: T.Scene, renderer?: T.WebGLRenderer) {
   const geometries = new Set<T.BufferGeometry>();
   const materials = new Set<T.Material>();
   const textures = new Set<T.Texture>();
@@ -46,6 +46,7 @@ export function disposeRoom(scene: T.Scene, renderer: T.WebGLRenderer) {
   geometries.forEach((geometry) => geometry.dispose());
   materials.forEach((material) => material.dispose());
   textures.forEach((texture) => texture.dispose());
+  if (!renderer) return;
   renderer.dispose();
   renderer.forceContextLoss();
   renderer.domElement.remove();

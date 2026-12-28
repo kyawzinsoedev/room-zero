@@ -1,9 +1,14 @@
+import type { Quality } from './save';
 import * as T from 'three';
 
 type Target = { id: string; position: T.Vector3 };
 type Painter = (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
 
-export type RoomBuilder = (scene: T.Scene) => {
+export type RoomPositions = Record<string, number>;
+
+export type RoomBuilder = (scene: T.Scene, quality?: Quality) => {
+  rotations?: (positions: RoomPositions) => void;
+  release?: () => void;
   targets: Target[];
   hitMeshes: T.Mesh[];
   openExit: () => void;

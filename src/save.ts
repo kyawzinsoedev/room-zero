@@ -1,3 +1,4 @@
+import { loadMirrorProgress, mirrorFlags, mirrorNotes, type MirrorProgress } from './mirror/mechanics';
 import { levels, levelUnlocked } from './levels';
 
 export type Quality = 'low' | 'medium' | 'high';
@@ -18,6 +19,8 @@ export type Attempt = {
   hint: string | null;
   entry: string[];
   circuits: Record<string, number[]>;
+  room?: string;
+  mirror?: MirrorProgress;
 };
 export type Save = { version: 1; currentLevel: number; completed: number[]; attempts: Record<number, Attempt> };
 
@@ -69,6 +72,7 @@ export function loadSave(): Save {
     const data = record(record(saved.attempts)[level.number]);
     if (typeof data.elapsed !== 'number' || !Array.isArray(data.flags) || !Array.isArray(data.items)) continue;
     const allowed = level.objects.flatMap((object) => [object.onInspect, object.clue, object.option?.flag, object.keypad?.solvedFlag, object.circuit?.flag]);
+    if (level.mirrorChamber) allowed.push(...mirrorFlags, ...mirrorNotes);
     const flags = [...new Set(strings(data.flags).filter((flag) => allowed.includes(flag)))];
     const items = [...new Set(strings(data.items).filter((id) => level.items.some((item) => item.id === id)))];
     const hintOptions = level.goals.flatMap((goal) => [goal.hint, ...(goal.moreHints ?? []), ...(goal.finalHint ? [goal.finalHint] : [])]);
@@ -86,6 +90,10 @@ export function loadSave(): Save {
     }
     fresh.attempts[level.number] = {
       flags, items, hints, circuits,
+      ...(level.mirrorChamber && {
+        room: data.room === 'inner' && flags.includes('shadow-solved') ? 'inner' : 'hall',
+        mirror: loadMirrorProgress(data.mirror),
+      }),
       elapsed: clamp(data.elapsed, 0, 359999, 0),
       hint: typeof data.hint === 'string' && hintOptions.includes(data.hint) ? data.hint : null,
       entry: keypad ? input.filter((part) => /^[0-9]$/.test(part)).slice(0, keypad.solution.length)

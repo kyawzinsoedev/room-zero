@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Crosshair, Hand, Mouse, RotateCcw, TriangleAlert } from 'lucide-react';
 import * as T from 'three';
 import type { Inspectable } from './level';
-import type { RoomBuilder } from './roomGeometry';
+import type { RoomBuilder, RoomPositions } from './roomGeometry';
 import { createRoomRenderer, disposeRoom } from './rendering';
 import { useText } from './i18n';
 import type { Quality } from './save';
@@ -17,9 +17,10 @@ type Props = {
   sensitivity: number;
   activeAnimation: boolean;
   entrance?: 'left' | 'right';
+  positions?: RoomPositions;
 };
 
-export function RoomView({ objects, onInspect, buildRoom, flags, roomName, quality, sensitivity, activeAnimation, entrance }: Props) {
+export function RoomView({ objects, onInspect, buildRoom, flags, roomName, quality, sensitivity, activeAnimation, entrance, positions }: Props) {
   const t = useText();
   const sensitivityRef = useRef(sensitivity);
   const animationRef = useRef(activeAnimation);
@@ -31,6 +32,7 @@ export function RoomView({ objects, onInspect, buildRoom, flags, roomName, quali
   const markers = useRef(new Map<string, HTMLButtonElement>());
   const reset = useRef<() => void>(() => {});
   const inspect = useRef(onInspect);
+  const updatePositions = useRef<(positions: RoomPositions) => void>(() => {});
   const updateRoom = useRef<(flags: ReadonlySet<string>) => void>(() => {});
   inspect.current = onInspect;
   const [fallback, setFallback] = useState(false);
@@ -39,12 +41,14 @@ export function RoomView({ objects, onInspect, buildRoom, flags, roomName, quali
     const container = viewport.current!;
     const scene = new T.Scene();
     scene.background = new T.Color('#1e2029');
-    const { targets, hitMeshes, openExit, update, smoothCamera, animate } = buildRoom(scene);
+    const { targets, hitMeshes, openExit, update, smoothCamera, animate, rotations, release } = buildRoom(scene, quality);
     let renderer: T.WebGLRenderer;
     try {
       renderer = createRoomRenderer(quality, scene);
       setFallback(false);
     } catch {
+      release?.();
+      disposeRoom(scene);
       setFallback(true);
       return;
     }
@@ -60,6 +64,11 @@ export function RoomView({ objects, onInspect, buildRoom, flags, roomName, quali
       if (roomFlags.has('escape')) openExit();
       else if (!update) return;
       renderer.shadowMap.needsUpdate = true;
+      schedule();
+    };
+
+    updatePositions.current = (values) => {
+      rotations?.(values);
       schedule();
     };
 
@@ -216,6 +225,8 @@ export function RoomView({ objects, onInspect, buildRoom, flags, roomName, quali
       cancelAnimationFrame(frame);
       reset.current = () => {};
       updateRoom.current = () => {};
+      updatePositions.current = () => {};
+      release?.();
       disposeRoom(scene, renderer);
     };
   }, [buildRoom, quality, entrance]);
@@ -224,6 +235,7 @@ export function RoomView({ objects, onInspect, buildRoom, flags, roomName, quali
     updateRoom.current(flags);
   }, [flags, buildRoom, quality, entrance]);
 
+  useEffect(() => { if (positions) updatePositions.current(positions); }, [positions, buildRoom, quality, entrance]);
   useEffect(() => { redraw.current(); }, [activeAnimation]);
 
   useEffect(() => {
@@ -231,7 +243,7 @@ export function RoomView({ objects, onInspect, buildRoom, flags, roomName, quali
   }, [cameraLabel, buildRoom, quality, entrance]);
 
   return (
-    <section className="room-panel" aria-label={t('Interactive room: {name}', { name: t(roomName) })}>
+    <section className="room-panel" data-mechanisms={positions ? true : undefined} data-entering={positions && entrance ? true : undefined} aria-label={t('Interactive room: {name}', { name: t(roomName) })}>
       <div className={fallback ? 'viewport viewport-fallback' : 'viewport'} ref={viewport}>
         <div className="view-label"><span />{t('Room view')}</div>
         {fallback && <p><TriangleAlert size={16} />{t('3D is unavailable. Select an object to continue.')}</p>}
