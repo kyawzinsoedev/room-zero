@@ -16,9 +16,10 @@ type Props = {
   quality: Quality;
   sensitivity: number;
   activeAnimation: boolean;
+  entrance?: 'left' | 'right';
 };
 
-export function RoomView({ objects, onInspect, buildRoom, flags, roomName, quality, sensitivity, activeAnimation }: Props) {
+export function RoomView({ objects, onInspect, buildRoom, flags, roomName, quality, sensitivity, activeAnimation, entrance }: Props) {
   const t = useText();
   const sensitivityRef = useRef(sensitivity);
   const animationRef = useRef(activeAnimation);
@@ -51,6 +52,7 @@ export function RoomView({ objects, onInspect, buildRoom, flags, roomName, quali
     canvas.className = 'room-canvas';
     canvas.tabIndex = 0;
     container.prepend(canvas);
+    if (entrance) canvas.focus({ preventScroll: true });
 
     const camera = new T.PerspectiveCamera(35, 1, .1, 45);
     updateRoom.current = (roomFlags) => {
@@ -67,7 +69,9 @@ export function RoomView({ objects, onInspect, buildRoom, flags, roomName, quali
     const center = new T.Vector3(-.08, 1.76, -.76);
     const initial = { yaw: .245, elevation: .193, distance: 12.25 };
     let view = { ...initial };
-    const currentView = { ...initial };
+    const currentView = entrance
+      ? { ...initial, yaw: initial.yaw + (entrance === 'left' ? -.25 : .25), distance: initial.distance - .95 }
+      : { ...initial };
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let lastDraw = -Infinity;
     let drag: { id: number; x: number; y: number; moved: boolean } | undefined;
@@ -214,17 +218,17 @@ export function RoomView({ objects, onInspect, buildRoom, flags, roomName, quali
       updateRoom.current = () => {};
       disposeRoom(scene, renderer);
     };
-  }, [buildRoom, quality]);
+  }, [buildRoom, quality, entrance]);
 
   useEffect(() => {
     updateRoom.current(flags);
-  }, [flags, buildRoom, quality]);
+  }, [flags, buildRoom, quality, entrance]);
 
   useEffect(() => { redraw.current(); }, [activeAnimation]);
 
   useEffect(() => {
     viewport.current?.querySelector('.room-canvas')?.setAttribute('aria-label', cameraLabel);
-  }, [cameraLabel, buildRoom, quality]);
+  }, [cameraLabel, buildRoom, quality, entrance]);
 
   return (
     <section className="room-panel" aria-label={t('Interactive room: {name}', { name: t(roomName) })}>

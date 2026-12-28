@@ -1,4 +1,4 @@
-export type RoomSound = 'study' | 'archive' | 'lab' | 'museum';
+export type RoomSound = 'study' | 'archive' | 'lab' | 'museum' | 'studio' | 'recording-archive';
 
 type Layer = {
   at?: number;
@@ -130,13 +130,15 @@ export function makeAmbience(context: BaseAudioContext, room: RoomSound) {
   const archive = room === 'archive';
   const lab = room === 'lab';
   const museum = room === 'museum';
-  const frames = rate * (museum ? 11 : lab ? 10 : archive ? 9 : 8);
+  const studio = room === 'studio';
+  const recording = room === 'recording-archive';
+  const frames = rate * (recording ? 13 : studio ? 12 : museum ? 11 : lab ? 10 : archive ? 9 : 8);
   const seam = Math.round(rate * .5);
   const buffer = context.createBuffer(1, frames, rate);
   const samples = buffer.getChannelData(0);
   const opening = new Float32Array(seam);
-  const noise = randomNoise(museum ? 1641 : lab ? 3123 : archive ? 8543 : 1979);
-  const air = band(archive ? 72 : 140, museum ? 410 : lab ? 450 : archive ? 345 : 590);
+  const noise = randomNoise(studio ? 4033 : recording ? 7199 : museum ? 1641 : lab ? 3123 : archive ? 8543 : 1979);
+  const air = band(archive ? 72 : 140, studio ? 295 : recording ? 505 : museum ? 410 : lab ? 450 : archive ? 345 : 590);
   const distant = band(38, lab ? 173 : archive ? 156 : 119);
   const texture = band(lab ? 580 : archive ? 410 : 790, archive ? 830 : 1800);
 

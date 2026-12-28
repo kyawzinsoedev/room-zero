@@ -22,7 +22,9 @@ npm run preview
 
 From the main menu choose **Game Modes → Detective → Open case**. In **The Missing Diamond**, inspect the museum’s records, interview the suspects, and compare collected material in the Evidence Board. Reconstruct the removal time and submit a suspect, time, and supporting evidence.
 
-Detective progress is stored separately from room progress, with shared graphics, camera, and sound settings. **Continue** uses the most recently played mode with a saved attempt or completion. Replaying a case keeps its completed status. **Reset Detective progress** and the Escape Room reset each require confirmation and affect their own mode.
+Completing the museum case unlocks **Case 02: The Silent Broadcast**. Open it from **Case Selection**. Inspect the studio records, use the labeled door to reach the archive, and interview the four people in their rooms or from the interview list. Related evidence unlocks follow-up questions. Compare statements with verified events on the timeline, then submit a theft time, three findings, and supporting records. The evidence is readable with sound muted.
+
+Detective progress is stored separately from room progress, with shared graphics, camera, and sound settings. **Continue** uses the most recently played mode with a saved attempt or completion. Case 02 restores the active room, evidence, interview records, accusation draft, and hint progress. Replaying a case keeps its completed status. **Reset Detective progress** and the Escape Room reset each require confirmation and affect their own mode.
 
 ## Escape Room
 
@@ -49,7 +51,7 @@ Install Google Chrome and run:
 npm test -- --workers=1
 ```
 
-Playwright starts Vite and covers all three rooms and the museum case on desktop and mobile Chrome profiles, including the main menu, migration of completed rooms, invalid-data fallback, settings, pause, refresh, save restoration, wrong answers, victory, and restart. Laboratory checks enumerate the circuit and code solutions and verify journal, restore, and exit progression. The audio tests use the real Web Audio graph to check gesture initialization, persisted volume and mute, puzzle cues, and non-overlapping room ambience.
+Playwright starts Vite and covers all three escape rooms and both detective cases on desktop and mobile Chrome profiles, including the main menu, migration of completed rooms, invalid-data fallback, settings, pause, refresh, save restoration, wrong answers, victory, and restart. Laboratory checks enumerate the circuit and code solutions. The station tests verify a unique accusation and cover doors, interviews, follow-up questions, timeline, hints, and replay. The audio tests use the real Web Audio graph to check gesture initialization, persisted volume and mute, puzzle cues, and non-overlapping room ambience.
 
 ## Add a room or case
 

@@ -3,6 +3,7 @@ import { useText } from '../i18n';
 import { MenuRoom } from '../MenuRoom';
 import type { Quality } from '../save';
 import { cases } from './cases';
+import { caseRooms } from './case';
 import { caseUnlocked, type DetectiveSave } from './save';
 
 export function ModeSelection({ quality, onEscape, onDetective }: { quality: Quality; onEscape: () => void; onDetective: () => void }) {
@@ -33,7 +34,7 @@ export function CaseSelection({ quality, save, onPlay, onReset }: {
         const ongoing = Boolean(save.attempts[file.id]);
         const unlocked = caseUnlocked(file, save.completed);
         return <article className="mode-card case-card" key={file.id}>
-          <div className="mode-visual"><MenuRoom quality={quality} preview="museum" buildRoom={file.buildRoom} /></div>
+          <div className="mode-visual"><MenuRoom quality={quality} preview="museum" buildRoom={caseRooms(file)[0].buildRoom} /></div>
           <div className="mode-copy">
             <div className="case-card-meta">
               <span>{t('Case {number}', { number: String(file.number).padStart(2, '0') })} · {t(file.location)}</span>
@@ -41,7 +42,8 @@ export function CaseSelection({ quality, save, onPlay, onReset }: {
             </div>
             <h2>{t(file.title)}</h2><p>{t(file.summary)}</p>
             <button type="button" className="menu-action" disabled={!unlocked} onClick={() => onPlay(file.id)}>
-              {t(!unlocked ? 'Locked' : ongoing ? 'Resume case' : done ? 'Replay case' : 'Open case')}<ArrowRight size={17} />
+              {!unlocked ? t('Complete Case {number} to unlock', { number: cases.find(({ id }) => id === file.unlockAfter)?.number ?? 1 }) :
+                t(ongoing ? 'Resume case' : done ? 'Replay case' : 'Open case')}<ArrowRight size={17} />
             </button>
           </div>
         </article>;

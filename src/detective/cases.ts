@@ -1,4 +1,5 @@
 import { makeMuseum } from './museumScene';
+import { silentBroadcast } from './silentBroadcast';
 import type { CaseFile } from './case';
 
 export const missingDiamond: CaseFile = {
@@ -46,5 +47,5 @@ export const missingDiamond: CaseFile = {
   },
 };
 
-export const cases: readonly CaseFile[] = [missingDiamond];
+export const cases: readonly CaseFile[] = [missingDiamond, silentBroadcast];
 

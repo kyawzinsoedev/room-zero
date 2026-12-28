@@ -63,6 +63,7 @@ test('switch modes, solve the museum case, resume, and reset only Detective prog
   await activate(button('Detective'));
   await expect(page.getByRole('heading', { name: 'Case Selection' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'The Missing Diamond' })).toBeVisible();
+  await expect(button('Complete Case 1 to unlock')).toBeDisabled();
   await activate(button('Open case'));
   await expect(dialog.getByText(/controlled access all evening/)).toBeVisible();
   await activate(dialogButton('Begin investigation'));
@@ -130,6 +131,7 @@ test('switch modes, solve the museum case, resume, and reset only Detective prog
 
   await activate(dialogButton('Case Selection'));
   await expect(page.getByText('Completed', { exact: true })).toBeVisible();
+  await expect(page.locator('.case-card').filter({ hasText: 'The Silent Broadcast' }).getByRole('button', { name: 'Open case' })).toBeEnabled();
   await activate(button('Replay case'));
   await activate(dialogButton('Begin investigation'));
   await activate(button('Evidence Board'));

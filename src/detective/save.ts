@@ -1,4 +1,4 @@
-import { timePattern, type CaseAttempt, type CaseFile } from './case';
+import { caseRooms, timePattern, type CaseAttempt, type CaseFile } from './case';
 import { cases } from './cases';
 
 export type Mode = 'escape' | 'detective';
@@ -28,7 +28,14 @@ export function loadDetectiveSave(): DetectiveSave {
       if (!Array.isArray(attempt.found)) continue;
       const savedFound = list(attempt.found);
       const found = file.evidence.filter(({ id }) => savedFound.includes(id)).map(({ id }) => id);
+      const findings = record(attempt.findings);
       fresh.attempts[file.id] = {
+        room: caseRooms(file).find(({ id }) => id === attempt.room)?.id ?? caseRooms(file)[0].id,
+        hints: typeof attempt.hints === 'number' && Number.isFinite(attempt.hints) ? Math.max(0, Math.min((file.hints ?? []).length, Math.floor(attempt.hints))) : 0,
+        findings: Object.fromEntries((file.findings ?? []).flatMap(({ id, options }) => {
+          const option = options.find((candidate) => candidate.id === findings[id]);
+          return option ? [[id, option.id]] : [];
+        })),
         found,
         support: [...new Set(list(attempt.support).filter((id) => found.includes(id)))],
         suspect: file.suspects.find(({ id }) => id === attempt.suspect)?.id ?? '',
