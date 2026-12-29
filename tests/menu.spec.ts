@@ -32,13 +32,10 @@ test('Game Modes, How to Play, and Settings fit without page scrolling', async (
           const bounds = element.getBoundingClientRect();
           const header = document.querySelector('.cinema-top')!.getBoundingClientRect();
           const bottomPadding = parseFloat(getComputedStyle(element.parentElement!).paddingBottom);
-          const wideLayout = matchMedia('(min-width: 771px)').matches;
           return {
             pageFits: root.scrollHeight === root.clientHeight && root.scrollWidth === root.clientWidth,
-            panelAligned: wideLayout
-              ? Math.abs(bounds.right - header.right) < 1 &&
-                Math.abs(bounds.top - header.bottom - (innerHeight - bottomPadding - bounds.bottom)) < 2
-              : Math.abs(bounds.left + bounds.right - innerWidth) < 2,
+            panelAligned: Math.abs(bounds.left + bounds.right - header.left - header.right) < 2 &&
+              Math.abs(bounds.top - header.bottom - (innerHeight - bottomPadding - bounds.bottom)) < 2,
             controlsFit: controls.every((control) => {
               const { top, right, bottom, left } = control.getBoundingClientRect();
               return top >= 0 && left >= 0 && bottom <= innerHeight && right <= innerWidth;

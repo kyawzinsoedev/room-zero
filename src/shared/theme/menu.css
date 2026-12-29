@@ -307,7 +307,6 @@ h1:lang(my), h2:lang(my), :lang(my) .archive-record p {
       max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   }
   :is(.cinema-modes, .cinema-help, .cinema-settings) .menu-back { min-height: 44px; }
-  :is(.menu-page-modes, .menu-page-help, .menu-page-settings) { margin-block: clamp(10px, 2.8dvh, 22px) 0; }
   :is(.menu-page-modes, .menu-page-help, .menu-page-settings) > h1 {
     margin-bottom: 12px;
     font-size: clamp(1.55rem, 6.4vw, 2.45rem);
@@ -359,7 +358,6 @@ h1:lang(my), h2:lang(my), :lang(my) .archive-record p {
 }
 
 @media (max-height: 500px) and (min-width: 480px) {
-  :is(.menu-page-modes, .menu-page-help, .menu-page-settings) { margin-top: 6px; }
   :is(.menu-page-modes, .menu-page-help, .menu-page-settings) > h1 { font-size: 1.3rem; margin-bottom: 6px; }
   .menu-page-help .control-guide, .menu-page-settings .settings-body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -373,13 +371,9 @@ h1:lang(my), h2:lang(my), :lang(my) .archive-record p {
   .menu-page-settings .setting-control input[type="range"] { width: min(15vw, 100px); }
 }
 
-:is(.menu-page-modes, .menu-page-help, .menu-page-settings) { margin-inline: auto; }
+:is(.menu-page-modes, .menu-page-help, .menu-page-settings) { margin: auto; }
 
 @media (min-width: 771px) {
-  :is(.menu-page-modes, .menu-page-help, .menu-page-settings) {
-    margin-block: auto;
-    margin-inline-end: 0;
-  }
   .menu-page-modes { max-width: 920px; }
 }
 
