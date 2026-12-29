@@ -1,0 +1,161 @@
+.gameplay-shell {
+  --hud-bg: #17151de8;
+  --tool-bg: #1f1c26ed;
+  --tool-edge: #594b58;
+  --tool-radius: 10px;
+  --toolbar-gap: 5px;
+  --game-hit: 44px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  position: relative;
+  min-width: 0;
+}
+
+.gameplay-shell .gameplay-hud { height: auto; min-height: 63px; padding-top: var(--safe-top); }
+.gameplay-hud .topbar-inner { min-height: 62px; gap: 12px; }
+.gameplay-hud .top-actions, .hud-mode-actions { display: flex; align-items: center; gap: 5px; }
+.hud-room, .hud-detail { display: none; min-width: 0; }
+.gameplay-hud .view-switch, .gameplay-hud .hud-icon, .toolbar-action, .toolbar-collapse { min-height: var(--game-hit); }
+.gameplay-hud .hud-icon { min-width: var(--game-hit); padding-inline: 8px; justify-content: center; }
+.view-switch { border: 1px solid var(--tool-edge); border-radius: 7px; white-space: normal; }
+.gameplay-scene, .gameplay-sidebar { min-width: 0; }
+.gameplay-sidebar { overflow-wrap: anywhere; }
+.gameplay-sidebar .inventory-slot { min-width: 0; }
+
+.action-toolbar {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--toolbar-gap);
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px;
+  border: 1px solid var(--tool-edge);
+  border-radius: var(--tool-radius);
+  background: var(--tool-bg);
+}
+
+.gameplay-shell[data-game-view="classic"] .action-toolbar { margin-inline: auto; }
+.toolbar-items { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--toolbar-gap); }
+.toolbar-items[hidden] { display: none; }
+.action-toolbar .toolbar-action { padding-inline: 9px; justify-content: center; min-width: var(--game-hit); }
+.toolbar-action svg, .toolbar-collapse svg { flex-shrink: 0; }
+.marker-toggle[aria-pressed="true"] { color: var(--amber, #f2c287); }
+.fullscreen-message { pointer-events: none; position: fixed; z-index: 12; top: calc(64px + var(--safe-top)); right: max(12px, var(--safe-right)); max-width: calc(100vw - 24px); margin: 0; padding: 9px 12px; border: 1px solid var(--tool-edge); border-radius: 8px; background: var(--tool-bg); color: #f2d0aa; }
+
+.gameplay-shell[data-game-view="immersive"] { min-height: 100dvh; }
+.gameplay-shell[data-game-view="immersive"] .gameplay-hud {
+  position: absolute; z-index: 8; left: 0; right: 0; top: 0;
+  background: var(--hud-bg); padding-inline: var(--safe-left) var(--safe-right);
+}
+.gameplay-shell[data-game-view="immersive"] .gameplay-hud .wordmark,
+.gameplay-shell[data-game-view="immersive"] .hud-mode-actions,
+.gameplay-shell[data-game-view="immersive"] .gameplay-sidebar { display: none; }
+.gameplay-shell[data-game-view="immersive"] .hud-room { display: grid; gap: 3px; flex: 1; }
+.hud-room strong { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; color: var(--text); font: 500 1.03rem/1.45 Georgia, serif; }
+.hud-room span { font-size: .68rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gameplay-shell[data-game-view="immersive"] .hud-detail { display: block; color: var(--muted); font-variant-numeric: tabular-nums; font-size: .8rem; }
+.gameplay-shell[data-game-view="immersive"] .gameplay-main { margin: 0; padding: 0; width: 100%; max-width: none; }
+.gameplay-shell[data-game-view="immersive"] .level-header {
+  position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.gameplay-shell[data-game-view="immersive"] .game-layout { display: block; }
+.gameplay-shell[data-game-view="immersive"] .room-panel { position: relative; border: 0; border-radius: 0; min-width: 0; }
+.gameplay-shell[data-game-view="immersive"] .viewport { height: 100dvh; min-height: 100dvh; }
+.gameplay-shell[data-game-view="immersive"] .view-label { display: none; }
+.gameplay-shell[data-game-view="immersive"] .room-toolbar {
+  position: absolute; z-index: 5; right: max(10px, var(--safe-right)); bottom: calc(68px + var(--safe-bottom));
+  border: 1px solid var(--tool-edge); border-radius: 8px; background: var(--tool-bg); padding: 0 4px;
+}
+.gameplay-shell[data-game-view="immersive"] .room-toolbar .control-legend { display: none; }
+.gameplay-shell[data-game-view="immersive"] .viewport-fallback {
+  padding: calc(80px + var(--safe-top)) max(14px, var(--safe-right)) calc(128px + var(--safe-bottom)) max(14px, var(--safe-left));
+  overflow-y: auto;
+}
+.gameplay-shell[data-game-view="immersive"] .action-toolbar {
+  position: absolute; z-index: 7; bottom: calc(8px + var(--safe-bottom)); margin: 0;
+  left: 50%; transform: translateX(-50%); max-width: calc(100% - 14px - var(--safe-left) - var(--safe-right));
+}
+
+.interaction-prompt {
+  pointer-events: none; position: absolute; z-index: 4; left: 50%; bottom: 13px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 6px; max-width: calc(100% - 20px); padding: 6px 9px;
+  border: 1px solid var(--tool-edge); border-radius: 6px; background: var(--tool-bg); color: #f3dfc4; font-size: .78rem;
+}
+.gameplay-shell[data-game-view="immersive"] .interaction-prompt { bottom: calc(116px + var(--safe-bottom)); }
+.hotspot[data-pointed="true"] .hotspot-dot { border-color: #f8deb6; background: #77543d; scale: 1.12; }
+.viewport[data-markers="off"] .hotspot:not(:hover):not(:focus-visible):not([data-pointed="true"]) .hotspot-dot { opacity: 0; }
+.viewport[data-markers="off"] .hotspot { pointer-events: none; }
+.viewport[data-markers="off"] .hotspot:focus-visible { pointer-events: auto; }
+
+.gameplay-shell .modal { color: #eee4d9; }
+.gameplay-shell :is(button, select, input):focus-visible { outline-offset: 3px; }
+.gameplay-shell .modal-content { overflow-wrap: anywhere; }
+.gameplay-shell .modal h2 { line-height: 1.18; }
+.gameplay-shell:lang(my) :is(h1, h2, .wordmark, .level-kicker, .hud-room strong, button) { font-family: inherit; line-height: 1.6; letter-spacing: normal; }
+
+@media (max-width: 860px) {
+  .gameplay-shell[data-game-view="classic"] .gameplay-main { padding-bottom: calc(82px + var(--safe-bottom)); }
+  .gameplay-shell[data-game-view="classic"] .action-toolbar {
+    position: fixed; z-index: 7; bottom: 0; left: 0; right: 0; width: 100%;
+    margin: 0; padding: 4px max(4px, var(--safe-right)) calc(4px + var(--safe-bottom)) max(4px, var(--safe-left));
+    border-radius: var(--tool-radius) var(--tool-radius) 0 0;
+  }
+  .gameplay-shell .toolbar-items { flex: 1; gap: 3px; }
+  .gameplay-shell .toolbar-action { min-width: 0; flex: 1 1 auto; flex-direction: column; gap: 2px; padding: 3px 4px; font-size: .7rem; line-height: 1.25; white-space: normal; text-align: center; overflow-wrap: anywhere; }
+  .gameplay-shell .toolbar-collapse { font-size: .73rem; padding-inline: 4px; gap: 2px; }
+  .gameplay-shell .game-sheet {
+    width: min(100%, 680px); max-width: 100%; max-height: min(89dvh, 730px); margin: auto auto 0; border-radius: 16px 16px 0 0;
+  }
+  .game-sheet .modal-content { padding-inline: max(15px, var(--safe-left)) max(15px, var(--safe-right)); padding-bottom: calc(20px + var(--safe-bottom)); }
+  .gameplay-shell .game-sheet[open] { animation: sheet-rise .2s ease both; }
+  .gameplay-sidebar .evidence-board { grid-template-columns: 1fr; }
+}
+
+@media (min-width: 861px) {
+  .gameplay-shell[data-game-view="classic"] .gameplay-scene { position: relative; }
+  .gameplay-shell[data-game-view="classic"] .action-toolbar { position: absolute; z-index: 6; top: 12px; right: 12px; margin: 0; }
+}
+
+@media (max-width: 640px) {
+  .gameplay-shell .gameplay-sidebar.side { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 590px) {
+  .gameplay-hud .topbar-inner { flex-wrap: wrap; gap: 2px 6px; justify-content: space-between; padding-block: 3px; }
+  .gameplay-hud .top-actions { flex-wrap: wrap; gap: 2px; }
+  .gameplay-hud .wordmark { display: none; }
+  .gameplay-shell[data-game-view="classic"] .gameplay-hud .top-actions { justify-content: space-between; width: 100%; }
+  .gameplay-hud .hud-mode-actions { flex-wrap: wrap; gap: 1px; }
+  .gameplay-hud .hud-mode-actions .quiet-button { min-height: 44px; padding-inline: 4px; font-size: .76rem; }
+  .gameplay-hud .view-switch { padding-inline: 6px; font-size: .74rem; }
+  .gameplay-hud .hud-room strong { white-space: normal; overflow-wrap: anywhere; }
+  .gameplay-shell .level-header p { line-height: 1.48; }
+  .gameplay-shell[data-game-view="immersive"] .action-toolbar:has(.toolbar-items:not([hidden])) { flex-wrap: wrap; width: max-content; }
+  .gameplay-shell[data-game-view="immersive"] .toolbar-items { flex-basis: 100%; }
+  .gameplay-shell[data-game-view="immersive"] .room-toolbar { bottom: calc(96px + var(--safe-bottom)); }
+  .gameplay-shell[data-game-view="immersive"] .interaction-prompt { bottom: calc(148px + var(--safe-bottom)); }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .gameplay-shell .gameplay-hud, .gameplay-hud .topbar-inner { min-height: 45px; }
+  .gameplay-shell .game-sheet { max-height: 92dvh; }
+  .gameplay-shell[data-game-view="classic"] .viewport { height: max(225px, 63dvh); }
+  .gameplay-shell[data-game-view="immersive"] .room-toolbar { bottom: calc(65px + var(--safe-bottom)); }
+}
+
+@media (pointer: coarse) {
+  .gameplay-shell .modal .close-modal { min-width: var(--game-hit); min-height: var(--game-hit); }
+  .gameplay-shell .modal h2 { margin-inline-end: 42px; }
+  .gameplay-shell .room-toolbar .quiet-button { min-height: var(--game-hit); }
+}
+
+@keyframes sheet-rise { from { opacity: .65; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .gameplay-shell .game-sheet[open] { animation: none; } }
+.gameplay-shell:fullscreen { overflow: auto; background: #141319; }
+.gameplay-hud .hud-detail .timer { min-height: 0; min-width: 0; padding: 4px 8px; border: 0; background: transparent; }
+.gameplay-hud .hud-detail .timer svg, .gameplay-hud .hud-detail .timer span { display: none; }
+.gameplay-hud .hud-detail .timer strong { font-size: .82rem; }

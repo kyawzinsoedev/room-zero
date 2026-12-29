@@ -13,7 +13,7 @@ test('escape the study, handle a wrong code, and restart', async ({ page, isMobi
   const room = page.locator('.room-canvas');
   const clock = page.getByRole('button', { name: 'Inspect Wall clock' });
 
-  await expect(page.getByRole('heading', { name: 'Room Escape' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ROOM ZERO', exact: true })).toBeVisible();
   await expect(room).toHaveCount(0);
   await activate(page.getByRole('button', { name: 'New Game', exact: true }));
   await expect(dialog.getByRole('heading', { name: 'The Locked Study' })).toBeVisible();

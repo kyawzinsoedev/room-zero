@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { freshCase, minutes, solvedCase } from '../src/detective/case';
-import { silentBroadcast as file } from '../src/detective/silentBroadcast';
+import { freshCase, minutes, solvedCase } from '../src/features/detective/schema';
+import { silentBroadcast as file } from '../src/features/detective/cases/case-02/silentBroadcast';
 
 const support = ['sensor', 'playback', 'studio-cctv', 'departure', 'access', 'card', 'photo', 'transcript', 'min-live'];
 

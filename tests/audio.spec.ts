@@ -77,7 +77,7 @@ test('gesture, saved controls, room loops, and puzzle audio use real Web Audio',
   };
 
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Room Escape' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ROOM ZERO', exact: true })).toBeVisible();
   expect(await probe()).toEqual({ contexts: 0, state: 'uninitialized', gain: -1, playback: [] });
   await duration(() => isMobile ? activate(button('Settings')) : button('Settings').press('Enter'), .038);
   await expect.poll(async () => (await probe()).state).toBe('running');
@@ -107,15 +107,20 @@ test('gesture, saved controls, room loops, and puzzle audio use real Web Audio',
 
   await activate(button('New Game'));
   expect(await loops()).toHaveLength(0);
-  await activate(dialogButton('Start Game'));
+  await duration(() => activate(dialogButton('Start Game')), 2.55);
   await expect.poll(async () => (await loops()).length).toBe(1);
   expect((await loops())[0].duration).toBe(8);
   expect((await loops())[0].peak).toBeGreaterThan(.01);
+
+  await activate(button('Switch to Immersive View'));
+  await activate(button('Switch to Classic View'));
+  expect((await cues()).filter(({ duration }) => Math.abs(duration - 2.55) < .01)).toHaveLength(1);
 
   await activate(button('Pause game'));
   await expect.poll(async () => (await loops())[0].stop).toBeDefined();
   await activate(dialogButton('Resume'));
   await expect.poll(async () => (await loops()).length).toBe(2);
+  expect((await cues()).filter(({ duration }) => Math.abs(duration - 2.55) < .01)).toHaveLength(1);
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: true });
     document.dispatchEvent(new Event('visibilitychange'));

@@ -1,6 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { neighbor, ports, readCircuit, rotateTile } from '../src/circuit';
-import { labCircuit, laboratory } from '../src/laboratory';
+import { neighbor, ports, readCircuit, rotateTile } from '../src/features/escape/puzzles/circuit';
+import { labCircuit, laboratory } from '../src/features/escape/levels/level-03/laboratory';
 
 test('the laboratory circuit and code each have exactly one solution', () => {
   const chosen: number[] = [];

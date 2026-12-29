@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { aligned, compassMatches, glyphs, loadMirrorProgress, mirrorDegrees, mirrors, reflectionMatches, shadowsMatch, type Glyph } from '../src/mirror/mechanics';
+import { aligned, compassMatches, glyphs, loadMirrorProgress, mirrorDegrees, mirrors, reflectionMatches, shadowsMatch, type Glyph } from '../src/features/escape/levels/level-04/mechanics';
 
 test.describe.configure({ timeout: 210_000 });
 

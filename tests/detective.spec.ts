@@ -70,6 +70,10 @@ test('switch modes, solve the museum case, resume, and reset only Detective prog
   await expect(page.locator('.room-canvas')).toHaveAttribute('data-quality', 'low');
   await expect.poll(async () => (await audio()).some((cue) => cue.loop && cue.duration === 11 && !cue.stop)).toBe(true);
 
+  await activate(button('Switch to Immersive View'));
+  await activate(button('Switch to Classic View'));
+  expect((await audio()).filter((cue) => !cue.loop && Math.abs(cue.duration - 2.55) < .01)).toHaveLength(1);
+
   await activate(button('Reconstruct timeline'));
   await expect(dialog.getByText(/Find the authenticated gallery access log/)).toBeVisible();
   await close();
